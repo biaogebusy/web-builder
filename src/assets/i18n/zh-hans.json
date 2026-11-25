@@ -626,7 +626,6 @@
       "IMG_URL": "图片地址",
       "WIDTH": "宽度",
       "HEIGHT": "高度",
-      "SHOW_VERSION": "显示版本号",
       "INVERSE_LOGO": "反色图片地址",
       "ENABLE_SEARCH": "启用搜索",
       "PLACEHOLDER": "占位文本",

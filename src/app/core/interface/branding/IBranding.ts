@@ -164,7 +164,6 @@ interface QueryParams {
 
 export interface ILogo {
   label: string;
-  version: boolean;
   href: string;
   img?: IImg;
   invert?: string;

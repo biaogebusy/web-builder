@@ -406,11 +406,10 @@ export class EditHeaderComponent implements OnInit, HasUnsavedChanges {
   }
 
   initLogoFields(header: IHeader): void {
-    const logo = header.logo ?? { label: '', href: '/', version: false };
+    const logo = header.logo ?? { label: '', href: '/' };
     this.logoModel = {
       label: logo.label,
       href: logo.href,
-      version: logo.version,
       invert: logo.invert ?? '',
       src: logo.img?.src ?? '',
       alt: logo.img?.alt ?? '',
@@ -462,13 +461,6 @@ export class EditHeaderComponent implements OnInit, HasUnsavedChanges {
             className: 'w-full',
             defaultValue: logo.img?.height,
             props: { label: this.translate.instant('BUILDER.EDIT_BRANDING.HEIGHT'), type: 'number' },
-          },
-          {
-            key: 'version',
-            type: 'toggle',
-            className: 'w-full',
-            defaultValue: logo.version,
-            props: { label: this.translate.instant('BUILDER.EDIT_BRANDING.SHOW_VERSION') },
           },
           {
             key: 'invert',
