@@ -643,7 +643,7 @@
       "THIRD_MENU": "三级菜单",
       "OPEN_NEW_WINDOW": "新窗口打开",
       "VISIBLE_ROLES": "可见角色",
-      "VISIBLE_ROLES_HINT": "不选择角色时，所有访客可见。选择角色后，仅具有任一所选角色的登录用户可见。",
+      "VISIBLE_ROLES_HINT": "不选择角色时，当前菜单不限制角色。选择角色后，具有任一所选角色的登录用户可见。父级菜单的限制仍然适用。",
       "ROLES_LOADING": "正在加载角色…",
       "ROLES_LOAD_FAIL": "角色列表加载失败，请重新打开此菜单重试。",
       "INVERSE_HEADER": "反色模式",

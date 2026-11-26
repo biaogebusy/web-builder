@@ -643,7 +643,7 @@
       "THIRD_MENU": "Third-level menu",
       "OPEN_NEW_WINDOW": "Open in new window",
       "VISIBLE_ROLES": "Visible to roles",
-      "VISIBLE_ROLES_HINT": "With no role selected, all visitors see this entry. With roles selected, only signed-in users with one of those roles see it.",
+      "VISIBLE_ROLES_HINT": "With no role selected, this entry has no role restriction. Signed-in users with any selected role can see it. Parent menu restrictions still apply.",
       "ROLES_LOADING": "Loading roles…",
       "ROLES_LOAD_FAIL": "Could not load the roles. Open this menu again to retry.",
       "INVERSE_HEADER": "Inverse mode",
