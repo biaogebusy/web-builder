@@ -89,3 +89,17 @@ export function removeBrandingChild<T extends ChildContainer<unknown>>(
   next[parentIndex] = { ...next[parentIndex], child: children } as T;
   return next;
 }
+
+/**
+ * Returns the `params` of a menu entry with its required roles replaced.
+ * An empty selection removes `reqRoles`, and an emptied `params` is dropped, so an
+ * unrestricted entry saves the same JSON as one that never had a restriction.
+ */
+export function withReqRoles(
+  params: Record<string, unknown> | undefined,
+  roles: readonly string[]
+): Record<string, unknown> | undefined {
+  const { reqRoles: _previous, ...rest } = params ?? {};
+  if (roles.length) return { ...rest, reqRoles: [...roles] };
+  return Object.keys(rest).length ? rest : undefined;
+}

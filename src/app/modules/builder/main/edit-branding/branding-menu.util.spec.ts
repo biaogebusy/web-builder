@@ -8,6 +8,7 @@ import {
   removeBrandingItem,
   updateBrandingChild,
   updateBrandingItem,
+  withReqRoles,
 } from './branding-menu.util';
 
 describe('branding menu utilities', () => {
@@ -47,5 +48,15 @@ describe('branding menu utilities', () => {
     const removed = removeBrandingChild(inserted, 0, 0);
     expect(removed[0].child?.map(item => item.label)).toEqual(['x']);
     expect(items[0].child).toEqual([{ label: 'a' }]);
+  });
+
+  it('sets required roles and removes the restriction without leaving empty params', () => {
+    const params = { reqRoles: ['vip'], other: 1 };
+
+    expect(withReqRoles(undefined, ['vip'])).toEqual({ reqRoles: ['vip'] });
+    expect(withReqRoles(params, ['webmaster'])).toEqual({ other: 1, reqRoles: ['webmaster'] });
+    expect(withReqRoles(params, [])).toEqual({ other: 1 });
+    expect(withReqRoles({ reqRoles: ['vip'] }, [])).toBeUndefined();
+    expect(params).toEqual({ reqRoles: ['vip'], other: 1 });
   });
 });

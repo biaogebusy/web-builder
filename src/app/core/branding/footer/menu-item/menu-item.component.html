@@ -1,18 +1,18 @@
 @if (content() && !showXs) {
   <div class="footer-main-menu">
     @for (menu of content(); track menu) {
-      <mat-list class="menu-list" role="list">
+      <mat-list class="menu-list" role="list" *reqRolesIf="menu">
         <div mat-subheader class="bold">{{ menu.label }}</div>
         @for (subMenu of menu.child; track subMenu; let i = $index) {
           @if (!subMenu.popup) {
-            <mat-list-item role="listitem">
+            <mat-list-item role="listitem" *reqRolesIf="subMenu">
               @if (subMenu.icon) {
                 <app-icon class="menu-icon" matListItemIcon [content]="subMenu.icon" />
               }
               <app-link [content]="subMenu" />
             </mat-list-item>
           } @else {
-            <mat-list-item role="listitem" [matMenuTriggerFor]="popup">
+            <mat-list-item role="listitem" *reqRolesIf="subMenu" [matMenuTriggerFor]="popup">
               @if (subMenu.icon) {
                 <app-icon class="menu-icon" matListItemIcon [content]="subMenu.icon" />
               }

@@ -112,6 +112,8 @@ interface LetterParams {
 
 interface FooterMenu {
   label: string;
+  /** `reqRoles` limits the group to matching signed-in users. */
+  params?: { reqRoles?: string[] };
   child: ILink[];
 }
 interface FooterBrand {
