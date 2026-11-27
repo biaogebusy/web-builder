@@ -45,6 +45,7 @@ for (const [section, theme] of [
         : content === '/core/branding' ? branding : {} });
     });
     await context.route('**/api/v3/roles*', route => {
+      expect(route.request().method()).toBe('GET');
       roleReads++;
       return roleReads === 1
         ? route.fulfill({ status: 503, json: { error: 'Synthetic failure' } })
