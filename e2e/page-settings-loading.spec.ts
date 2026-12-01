@@ -2,7 +2,7 @@ import type { BrowserContext, Page, Route } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures/test';
 
-async function setup(context: BrowserContext, page: Page, draftOverrides = {}) {
+async function setup(context: BrowserContext, page: Page, draftOverrides = {}, tour?: object) {
   const settings: Route[] = [];
   const canvas: Route[] = [];
   const aborted: string[] = [];
@@ -17,7 +17,8 @@ async function setup(context: BrowserContext, page: Page, draftOverrides = {}) {
   await context.route('**/assets/app/**/builder.json', route => route.fulfill({ json: {} }));
   await context.route('**/api/v3/landingPage*', route => route.fulfill({ json:
     new URL(route.request().url()).searchParams.get('content') === '/core/base'
-      ? { defaultTheme: 'light-theme', librariesUseLocal: true, builder: { guard: false } } : {},
+      ? { defaultTheme: 'light-theme', librariesUseLocal: true, builder: { guard: false } }
+      : tour ? { menu: [], tour } : {},
   }));
   await context.route('**/api/v2/node/landing-page*', route => route.fulfill({ json: {
     rows: ['a', 'b'].map((id, index) => ({
@@ -414,15 +415,81 @@ test('translation failure preserves the draft and allows retry', async ({ contex
   expect(errors).toEqual([]);
 });
 
-async function startVersionChecks(page: Page): Promise<void> {
-  const start = new Date('2026-10-29T00:00:00Z');
-  await page.clock.install({ time: start });
+async function startVersionChecks(page: Page, clockInstalled = false): Promise<void> {
+  const start = clockInstalled
+    ? new Date(await page.evaluate(() => Date.now())) : new Date('2026-10-29T00:00:00Z');
+  if (!clockInstalled) await page.clock.install({ time: start });
   await page.clock.pauseAt(new Date(start.valueOf() + 1000));
   await page.locator('app-builder-version mat-list-item').filter({ hasText: 'Unsaved canvas' })
     .locator('mat-icon').first().click();
   await page.clock.runFor(32);
   await expect(page.locator('app-builder-list app-loading')).toBeVisible();
 }
+
+for (const accepted of [false, true]) {
+  test(`an active guide yields to the version decision (${accepted})`, async ({ context, page }) => {
+    await page.clock.install();
+    const { canvas, writes, errors, storageKey } = await setup(context, page, {}, {
+      enable: true, delay: 10000, steps: [{ intro: 'Guide step' }],
+    });
+    await startVersionChecks(page, true);
+    await page.clock.runFor(30000);
+    await expect(page.locator('.introjs-tooltip')).toBeVisible();
+    await fulfillVersionCheck(canvas[canvas.length - 1]);
+    await page.clock.runFor(600);
+    const dialog = page.getByRole('dialog', { name: '当前页面不是最新版本', exact: true });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('.introjs-tooltipReferenceLayer')).toHaveCount(0);
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('mat-dialog-container'))))
+      .toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`guide-version-decision-${accepted}.png`) });
+    await dialog.getByRole('button', { name: accepted ? '确认更新' : '取消', exact: true }).click();
+    await page.clock.runFor(300);
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator('app-builder-list'))
+      .toContainText(accepted ? 'Updated draft content' : 'Unsaved canvas content');
+    const current = await page.evaluate(key => JSON.parse(localStorage.getItem(key) || '[]')
+      .find((draft: { current: boolean }) => draft.current), storageKey);
+    expect(current).toMatchObject({ nid: '100', changed: accepted ? '2' : '1' });
+    expect(writes).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('a pending guide cannot appear above a version dialog', async ({ context, page }) => {
+  await page.clock.install();
+  const { canvas, writes, errors } = await setup(context, page, {}, {
+    enable: true, delay: 60000, steps: [{ intro: 'Delayed guide' }],
+  });
+  await startVersionChecks(page, true);
+  await page.clock.runFor(30000);
+  await fulfillVersionCheck(canvas[canvas.length - 1]);
+  await page.clock.runFor(65000);
+  const dialog = page.getByRole('dialog', { name: '当前页面不是最新版本', exact: true });
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('.introjs-tooltipReferenceLayer')).toHaveCount(0);
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await page.clock.runFor(300);
+  await expect(page.locator('app-builder-list')).toContainText('Unsaved canvas content');
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('a guide still opens and closes normally without a version dialog', async ({ context, page }) => {
+  await page.clock.install();
+  const { writes, errors } = await setup(context, page, {}, {
+    enable: true, delay: 1000, steps: [{ intro: 'Normal guide' }],
+  });
+  await page.clock.runFor(3000);
+  await expect(page.locator('.introjs-tooltipReferenceLayer')).toContainText('Normal guide');
+  await page.locator('.introjs-skipbutton').click();
+  await page.clock.runFor(600);
+  await expect(page.locator('.introjs-tooltipReferenceLayer')).toHaveCount(0);
+  await expect(page.locator('app-builder-list')).toContainText('Unsaved canvas content');
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
+});
 
 async function fulfillVersionCheck(route: Route): Promise<void> {
   await route.fulfill({ json: {
