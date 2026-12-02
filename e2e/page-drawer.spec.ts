@@ -84,7 +84,7 @@ for (const theme of ['light-theme', 'dark-theme']) {
       const themeBounds = (await drawer.boundingBox())!;
       expect(themeBounds.x).toBeGreaterThanOrEqual(0);
       expect(themeBounds.width).toBeLessThanOrEqual(width * 0.9 + 1);
-      await drawer.locator('input[type="text"]').focus();
+      await drawer.locator('.ct-hex-input').focus();
       await page.keyboard.press('Escape');
       await expect(drawer).toBeHidden();
       await expect(themeTrigger).toBeFocused();
