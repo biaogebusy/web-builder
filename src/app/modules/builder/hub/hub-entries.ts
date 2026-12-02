@@ -91,6 +91,12 @@ export const HUB_GROUPS: IHubGroup[] = [
         icon: 'clipboard-check-outline',
       },
       {
+        label: 'BUILDER.EDIT_BUILDER.TITLE',
+        desc: 'BUILDER.EDIT_BUILDER.DESCRIPTION',
+        link: '/builder/edit-builder',
+        icon: 'menu',
+      },
+      {
         label: 'BUILDER.HUB.SETTINGS_ENTRY',
         desc: 'BUILDER.HUB.SETTINGS_ENTRY_DESC',
         link: '/builder/settings',

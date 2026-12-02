@@ -1,0 +1,59 @@
+@use '../edit-branding/branding-editor';
+
+:host {
+  @apply block h-auto;
+}
+
+.row-heading {
+  @apply flex items-center gap-2 px-3 pt-2;
+}
+.row-title {
+  @apply flex-1 min-w-0 truncate font-medium;
+}
+.drag-handle {
+  @apply cursor-grab;
+}
+.menu-fields {
+  @apply grid grid-cols-1 sm:grid-cols-2 gap-3 p-3;
+}
+.icon-field {
+  @apply flex items-center gap-2;
+}
+.advanced,
+.children {
+  @apply mx-3 mb-3;
+}
+summary {
+  @apply cursor-pointer py-2 text-xs font-medium;
+}
+.children app-builder-menu-tree {
+  @apply block pl-2;
+  border-left: 1px solid var(--shadcn-border);
+}
+.preview-list {
+  @apply list-none m-0 p-0;
+}
+.preview-list .preview-list {
+  @apply pl-4;
+}
+.preview-entry {
+  @apply flex items-center gap-2 px-3 py-2;
+}
+.preview-entry span {
+  @apply flex-1;
+  overflow-wrap: anywhere;
+}
+.preview-entry small,
+.hint,
+.preview-group {
+  color: var(--shadcn-muted-foreground);
+}
+.preview-group {
+  @apply px-3 pt-3 pb-1 text-xs font-semibold;
+}
+.hint {
+  @apply px-3 text-xs;
+}
+.preview-list app-builder-menu-tree {
+  @apply block pl-4;
+}

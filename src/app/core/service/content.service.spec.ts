@@ -728,6 +728,31 @@ describe('ContentService', () => {
   });
 
   describe('loadJSON', () => {
+    it('updates retained builder subscribers without a stale read overwriting the save', () => {
+      const feed = service.loadBuilderConfig();
+      const values = vi.fn();
+      feed.subscribe(values);
+      const pending = http.expectOne(`${LANDING}?content=%2Fcore%2Fbuilder&nocache=true`);
+      const updated = { menu: [{ label: 'Saved' }] } as never;
+      service.updateBuilderConfig(updated, 'zh-hans');
+      expect(pending.cancelled).toBe(true);
+      expect(values).toHaveBeenLastCalledWith(updated);
+      expect(service.loadBuilderConfig()).toBe(feed);
+    });
+
+    it('keeps saved content languages separate', async () => {
+      const values = vi.fn();
+      service.loadBuilderConfig().subscribe(values);
+      http.expectOne(`${LANDING}?content=%2Fcore%2Fbuilder&nocache=true`).flush({ menu: [] });
+      const english = { menu: [{ label: 'English' }] } as never;
+      service.updateBuilderConfig(english, 'en');
+      service.updateBuilderConfig(english, 'unconfigured-language');
+      expect(values).toHaveBeenCalledTimes(1);
+      vi.spyOn(service, 'pageUrl', 'get').mockReturnValue('/en/builder');
+      await expect(firstValueFrom(service.loadBuilderConfig())).resolves.toBe(english);
+      http.expectNone(`/en${LANDING}?content=%2Fcore%2Fbuilder&nocache=true`);
+    });
+
     it('requests the landing page endpoint with nocache', async () => {
       const pending = firstValueFrom(service.loadJSON('/core/builder'));
 

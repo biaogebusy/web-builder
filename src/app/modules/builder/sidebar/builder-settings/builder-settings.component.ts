@@ -89,6 +89,12 @@ export class BuilderSettingsComponent extends BaseComponent implements OnInit {
   }
 
   onJson(page: any): void {
+    if (page.url === '/core/builder' || page.url === `/${page.langcode}/core/builder`) {
+      void this.router.navigate(['/builder/edit-builder'], {
+        queryParams: { uuid: page.uuid, langcode: page.langcode },
+      });
+      return;
+    }
     this.builderService.openPageSetting(
       { uuid: page.uuid, langcode: page.langcode },
       '/api/v1/node/json',

@@ -1,0 +1,117 @@
+<div class="edit-page shadcn-theme">
+  <header class="toolbar">
+    <h1>{{ 'BUILDER.EDIT_BUILDER.TITLE' | translate }}</h1>
+    <div class="toolbar-right">
+      @if (langs.length > 1) {
+        <div
+          class="lang-switch"
+          role="group"
+          [attr.aria-label]="'BUILDER.EDIT_BRANDING.LANG_SWITCH' | translate"
+        >
+          @for (lang of langs; track lang.langCode) {
+            <button
+              type="button"
+              class="lang-btn"
+              [class.active]="node()?.langcode === lang.langCode"
+              [attr.aria-pressed]="node()?.langcode === lang.langCode"
+              [disabled]="loading() || saving()"
+              (click)="switchLang(lang.langCode)"
+            >
+              {{ lang.label }}
+            </button>
+          }
+        </div>
+      }
+      @if (dirty()) {
+        <span class="dirty-label">{{ 'BUILDER.EDIT_BRANDING.UNSAVED' | translate }}</span>
+      }
+      <app-btn
+        (click)="reload()"
+        [content]="{
+          mode: 'icon',
+          icon: { svg: 'refresh' },
+          label: 'BUILDER.EDIT_BUILDER.RELOAD' | translate,
+          disabled: loading() || saving(),
+        }"
+      />
+      <app-btn
+        (click)="save()"
+        [content]="{
+          label:
+            (saving() ? 'BUILDER.EDIT_BRANDING.SAVING' : 'BUILDER.EDIT_BRANDING.SAVE_CHANGES')
+            | translate,
+          mode: 'raised',
+          color: 'primary',
+          icon: { svg: 'content-save' },
+          disabled: !canSave(),
+        }"
+      />
+    </div>
+  </header>
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <div class="scroll-area">
+    <div class="workspace">
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+      @if (config(); as draft) {
+        <aside
+          class="preview-pane"
+          [attr.aria-label]="'BUILDER.EDIT_BRANDING.LIVE_PREVIEW' | translate"
+        >
+          <h2>{{ 'BUILDER.EDIT_BRANDING.LIVE_PREVIEW' | translate }}</h2>
+          <p class="preview-hint">{{ 'BUILDER.EDIT_BUILDER.PREVIEW_HINT' | translate }}</p>
+          <div class="preview-card">
+            <app-builder-menu-tree [items]="draft.menu" [preview]="true" />
+            <div class="fixed-menu">
+              <p class="preview-group">{{ 'BUILDER.EDIT_BUILDER.FIXED_MENU' | translate }}</p>
+              <app-builder-menu-tree [items]="fixedMenu()" [preview]="true" />
+            </div>
+          </div>
+        </aside>
+        <div class="form-col">
+          <h2>{{ 'BUILDER.EDIT_BUILDER.MENU_TITLE' | translate }}</h2>
+          <fieldset [disabled]="saving() || jsonDraft() !== json()">
+            <legend class="sr-only">{{ 'BUILDER.EDIT_BUILDER.MENU_TITLE' | translate }}</legend>
+            <app-builder-menu-tree [items]="draft.menu" (itemsChange)="changeMenu($event)" />
+          </fieldset>
+          <section class="card json-card">
+            <button
+              type="button"
+              class="card-header"
+              (click)="showJson.set(!showJson())"
+              [attr.aria-expanded]="showJson()"
+            >
+              <span class="card-title">{{ 'BUILDER.EDIT_BUILDER.ADVANCED_JSON' | translate }}</span>
+            </button>
+            @if (showJson()) {
+              <div class="card-body">
+                <p class="preview-hint">{{ 'BUILDER.EDIT_BUILDER.JSON_HINT' | translate }}</p>
+                @defer {
+                  <ngx-monaco-editor
+                    [options]="monacoOptions()"
+                    [ngModel]="jsonDraft()"
+                    (ngModelChange)="jsonDraft.set($event)"
+                  />
+                }
+                @if (jsonError()) {
+                  <p role="alert">{{ jsonError() }}</p>
+                }
+                <app-btn
+                  (click)="applyJson()"
+                  [content]="{
+                    label: 'BUILDER.EDIT_BUILDER.APPLY_JSON' | translate,
+                    mode: 'stroked',
+                    disabled: saving(),
+                  }"
+                />
+              </div>
+            }
+          </section>
+        </div>
+      }
+    </div>
+  </div>
+</div>
