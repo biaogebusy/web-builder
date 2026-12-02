@@ -94,8 +94,10 @@ export class PageComponent {
     this.contentState.drawerOpened.set(false);
   }
 
-  onDrawer(): void {
-    if (this.opened) {
+  /** Synchronizes page state and scroll locking after a Material drawer transition. */
+  onDrawer(opened: boolean): void {
+    this.contentState.drawerOpened.set(opened);
+    if (opened) {
       this.doc.getElementsByTagName('html')[0].classList.add('drawer-disable-scroll');
       this.doc.getElementById('transparent-mode')?.classList.remove('transparent-mode');
     } else {
