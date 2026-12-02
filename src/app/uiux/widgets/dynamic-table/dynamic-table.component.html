@@ -50,10 +50,6 @@
                 @if (item.dialog && element[item.key]) {
                   @if (element[item.key] | isString) {
                     <span
-                      role="button"
-                      tabindex="0"
-                      (click)="onNav($event)"
-                      (keyup.enter)="onNav($event)"
                       class="cell text-cell"
               [innerHTML]="
                 element[item.key] | stripTags | shorten: item.dialog.shorten || 10 : '...'
@@ -65,18 +61,18 @@
                     </span>
                   }
                   <span class="cell text-cell"></span>
-                  <a
-                    href="javascript:void(0)"
+                  <button
+                    type="button"
+                    class="cell-dialog"
                     [innerHTML]="item.dialog.label | safeHtml"
                     (click)="openDialog(item.label, element[item.key])"
-                  ></a>
+                  ></button>
                 } @else {
                   @if (element[item.key] | isString) {
+                    <!-- Native links emit click on Enter; the wrapper only delegates that click. -->
+                    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
                     <span
-                      role="button"
-                      tabindex="0"
                       (click)="onNav($event)"
-                      (keyup.enter)="onNav($event)"
                       class="cell text-cell"
                       [innerHTML]="element[item.key] | safeHtml"
                     ></span>

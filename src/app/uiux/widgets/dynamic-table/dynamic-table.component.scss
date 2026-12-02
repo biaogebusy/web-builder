@@ -41,6 +41,11 @@
     }
   }
 
+  .cell-dialog {
+    @apply border-0 bg-transparent p-0 cursor-pointer;
+    font: inherit;
+  }
+
   .mat-mdc-cell {
     ::ng-deep {
       ol,
@@ -61,7 +66,8 @@
       padding: 0 4px;
       display: inline-block;
     }
-    a {
+    a,
+    .cell-dialog {
       color: var(--mat-sys-on-surface);
       &:hover {
         text-decoration: underline;
