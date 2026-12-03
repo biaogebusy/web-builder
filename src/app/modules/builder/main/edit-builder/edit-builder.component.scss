@@ -29,6 +29,10 @@ h2 {
 .preview-pane > * {
   @apply shrink-0;
 }
+.preview-pane:focus-visible {
+  @apply rounded-md outline outline-2 outline-offset-[-2px];
+  outline-color: var(--shadcn-ring);
+}
 .preview-card {
   @apply rounded-md p-2;
   border: 1px solid var(--shadcn-border);
