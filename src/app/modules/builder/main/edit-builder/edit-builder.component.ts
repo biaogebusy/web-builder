@@ -22,6 +22,7 @@ import { BuilderService } from '@core/service/builder.service';
 import { ContentService } from '@core/service/content.service';
 import { NodeService } from '@core/service/node.service';
 import { UtilitiesService } from '@core/service/utilities.service';
+import { getApiLang } from '@core/util/builder-page.util';
 import { BtnComponent } from '@uiux/widgets/btn/btn.component';
 import { ConfigNode, listConfigNodes } from '@modules/builder/service/config-node.util';
 import { buildHubMenu, HUB_MENU_KEYS } from '@modules/builder/hub/hub-entries';
@@ -130,7 +131,7 @@ export class EditBuilderComponent implements OnInit, HasUnsavedChanges {
                   );
                   if (!node) throw new Error('Missing Builder node');
                   return this.nodesService
-                    .fetch(`/api/v1/node/json/${node.uuid}`, '', node.langcode)
+                    .fetch(`/api/v1/node/json/${node.uuid}`, '', getApiLang(node.langcode))
                     .pipe(
                       timeout(10000),
                       map(response => ({

@@ -352,7 +352,7 @@ export const createBreakpointObserverMock = () => ({
  */
 export function provideCoreMocks(): (Provider | EnvironmentProviders)[] {
   return [
-    // HttpClient testing backend as fallback for real services not covered by mocks (e.g. ConfigCheckService)
+    // Keep a testing backend for real services not covered by mocks.
     provideHttpClient(),
     provideHttpClientTesting(),
     importProvidersFrom(TranslateModule.forRoot()),

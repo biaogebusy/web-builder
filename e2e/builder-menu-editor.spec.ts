@@ -3,6 +3,28 @@ import { expect, test } from './fixtures/test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+for (const prefix of ['', '/en']) {
+  test(`Retired configuration checklist ${prefix || 'default'} opens the management center`, async ({
+    context,
+    page,
+  }) => {
+    await context.route('**/api/**', route => route.fulfill({ json: { data: [] } }));
+    await context.route('**/api/v3/landingPage*', route =>
+      route.fulfill({
+        json: new URL(route.request().url()).searchParams.get('content') === '/core/base'
+          ? { builder: { guard: false } }
+          : { menu: [] },
+      })
+    );
+    await context.route('**/api/v3/node/component*', route => route.fulfill({ json: [] }));
+    await page.goto(`${prefix}/builder/config-check`);
+    await expect(page).toHaveURL(new RegExp(`${prefix}/builder/hub$`));
+    await expect(page.locator('app-hub')).toBeVisible();
+    await expect(page.locator('a[href$="/builder/config-check"]')).toHaveCount(0);
+    await expect(page.locator('app-config-check')).toHaveCount(0);
+  });
+}
+
 function initialConfig() {
   return {
     menu: [
@@ -67,6 +89,7 @@ for (const [theme, width] of [
     );
     await context.route('**/api/v1/node/json**', route => {
       const request = route.request();
+      expect(new URL(request.url()).pathname).not.toMatch(/^\/zh-hans\/api\//);
       if (request.method() === 'PATCH') {
         const data = request.postDataJSON().data;
         expect(data.attributes.body.format).toBe('json');
@@ -234,6 +257,7 @@ test('Advanced JSON, language changes and leaving retain drafts until confirmed'
   await context.route('**/api/v1/node/json**', route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    expect(path).not.toMatch(/^\/zh-hans\/api\//);
     const language = path.includes('/en/') ? 'en' : 'zh-hans';
     if (request.method() === 'PATCH') {
       writes.push(path);

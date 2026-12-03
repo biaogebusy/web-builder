@@ -9,6 +9,7 @@ import { NodeService } from '@core/service/node.service';
 import { UtilitiesService } from '@core/service/utilities.service';
 import { EditBuilderComponent } from './edit-builder.component';
 import { parseBuilderConfig, readBuilderSnapshot } from './builder-config.util';
+import { environment } from 'src/environments/environment';
 
 const config = () => ({
   menu: [
@@ -118,6 +119,28 @@ describe('Builder menu editor', () => {
     expect(editor.node()).toBeNull();
     expect(reads).toHaveLength(3);
     expect(editor.canSave()).toBe(false);
+  });
+
+  it.each([
+    ['zh-hans', 'zh-hans', ''], ['zh-hans', 'en', 'en'],
+    ['en', 'en', ''], ['en', 'zh-hans', 'zh-hans'],
+  ])('reads content %s/%s with the configured API language', async (defaultLang, langcode, language) => {
+    const languages = environment.langs;
+    try {
+      environment.langs = languages?.map(lang => ({
+        ...lang, default: lang.langCode === defaultLang,
+      }));
+      const editor = await create();
+      query.next({ langcode });
+      resolveList();
+      expect(reads[1]).toMatchObject({ api: `/api/v1/node/json/builder-${langcode}`, language });
+      resolveRead(1, langcode);
+      expect(editor.node()).toEqual(node(langcode));
+      expect(editor.config()).toEqual(config());
+      expect(editor.error()).toBe('');
+    } finally {
+      environment.langs = languages;
+    }
   });
 
   it('rejects fallback pages, mismatched nodes and invalid recursive menus', () => {
