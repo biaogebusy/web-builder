@@ -1,16 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   forwardRef,
   inject,
   input,
   output,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IMainMenu } from '@core/interface/branding/IBranding';
 import { IconComponent } from '@uiux/widgets/icon/icon.component';
+import { DialogComponent } from '@uiux/widgets/dialog/dialog.component';
 import { BrandingRoleMenuComponent } from '../edit-branding/branding-role-menu/branding-role-menu.component';
 import {
   appendBrandingItem,
@@ -45,6 +49,8 @@ export class BuilderMenuTreeComponent {
   readonly itemsChange = output<IMainMenu[]>();
   private readonly translate = inject(TranslateService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Adds an unrestricted entry to the current level. */
   add(): void {
@@ -71,9 +77,37 @@ export class BuilderMenuTreeComponent {
     this.update(index, 'params', withReqRoles(this.items()[index].params, roles));
   }
 
-  /** Removes the selected entry and its descendants from the draft. */
+  /** Confirms removal of the selected entry and its descendants from the draft. */
   remove(index: number): void {
-    this.itemsChange.emit(removeBrandingItem(this.items(), index));
+    const item = this.items()[index];
+    if (!item || this.preview()) return;
+    this.dialog
+      .open(DialogComponent, {
+        width: '360px',
+        data: {
+          title: this.translate.instant('BUILDER.EDIT_BUILDER.DELETE_TITLE', {
+            label: item.label,
+          }),
+          yesLabel: this.translate.instant('BUILDER.EDIT_BUILDER.DELETE_CONFIRM'),
+          noLabel: this.translate.instant('BUILDER.COMMON.CANCEL'),
+          inputData: {
+            content: {
+              type: 'text',
+              fullWidth: true,
+              body: this.translate.instant('BUILDER.EDIT_BUILDER.DELETE_BODY'),
+            },
+          },
+        },
+      })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(confirmed => {
+        if (confirmed !== true) return;
+        const currentIndex = this.items().indexOf(item);
+        if (currentIndex !== -1) {
+          this.itemsChange.emit(removeBrandingItem(this.items(), currentIndex));
+        }
+      });
   }
 
   /** Reorders siblings and retains keyboard focus on the moved entry. */

@@ -103,12 +103,16 @@ for (const [theme, width] of [
     await page.getByRole('menuitemcheckbox', { name: '编辑员' }).click();
     await page.keyboard.press('Escape');
     await expect(role).toBeFocused();
-    await form
-      .locator('.row-heading')
-      .filter({ hasText: 'Second' })
-      .getByRole('button')
-      .last()
-      .click();
+    const remove = form.getByRole('button', { name: '删除 Second', exact: true });
+    await remove.click();
+    const deletion = page.getByRole('dialog');
+    await expect(deletion.getByRole('heading')).toHaveText('删除菜单“Second”？');
+    await expect(deletion).toContainText('该菜单及其全部子菜单');
+    await deletion.getByRole('button', { name: '取消', exact: true }).click();
+    await expect(form.locator('#menu-1-label')).toHaveValue('Second');
+    await expect(remove).toBeFocused();
+    await remove.click();
+    await deletion.getByRole('button', { name: '确认删除', exact: true }).click();
     await expect(form.locator('#menu-1-label')).toHaveCount(0);
     await expect(editor.locator('aside')).toContainText('Grandchild edited');
     await expect(editor.locator('aside').getByRole('link')).toHaveCount(0);
