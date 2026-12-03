@@ -1,5 +1,17 @@
 @use '../edit-branding/branding-editor';
 
+:host {
+  @apply h-dvh;
+}
+.edit-page {
+  @apply min-h-0;
+}
+.toolbar {
+  @apply shrink-0;
+}
+.scroll-area {
+  @apply min-h-0 lg:overflow-hidden;
+}
 h1,
 h2 {
   @apply text-sm font-semibold m-0;
@@ -8,13 +20,14 @@ h2 {
   @apply mb-3;
 }
 .workspace {
-  @apply grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-6;
+  @apply grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pb-6;
 }
-.form-col {
-  @apply max-w-none min-w-0;
-}
+.form-col,
 .preview-pane {
-  @apply max-w-none min-w-0;
+  @apply max-w-none min-w-0 lg:min-h-0 lg:overflow-y-auto;
+}
+.preview-pane > * {
+  @apply shrink-0;
 }
 .preview-card {
   @apply rounded-md p-2;
