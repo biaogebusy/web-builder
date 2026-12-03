@@ -67,6 +67,7 @@ for (const [theme, width] of [
     );
     await context.route('**/api/v1/node/json**', route => {
       const request = route.request();
+      expect(new URL(request.url()).pathname).not.toMatch(/^\/zh-hans\/api\//);
       if (request.method() === 'PATCH') {
         const data = request.postDataJSON().data;
         expect(data.attributes.body.format).toBe('json');
@@ -230,6 +231,7 @@ test('Advanced JSON, language changes and leaving retain drafts until confirmed'
   await context.route('**/api/v1/node/json**', route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
+    expect(path).not.toMatch(/^\/zh-hans\/api\//);
     const language = path.includes('/en/') ? 'en' : 'zh-hans';
     if (request.method() === 'PATCH') {
       writes.push(path);
