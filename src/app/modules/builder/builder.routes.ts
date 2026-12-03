@@ -85,9 +85,8 @@ export const routes: Routes = [
       },
       {
         path: 'config-check',
-        loadComponent: () =>
-          import('./main/config-check/config-check.component').then(m => m.ConfigCheckComponent),
-        data: { titleKey: 'BUILDER.CONFIG_CHECK.TITLE' },
+        redirectTo: 'hub',
+        pathMatch: 'full',
       },
       {
         path: 'edit-builder',
