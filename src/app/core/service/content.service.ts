@@ -33,7 +33,8 @@ export class ContentService extends ApiService {
   private coreConfig = inject(CORE_CONFIG);
   private isServer = isPlatformServer(inject(PLATFORM_ID));
   private ssrRenderState = inject(SsrRenderStateService);
-  private builderConfigCache: Observable<IBuilderConfig>;
+  private builderConfigCache = new Map<string, Observable<IBuilderConfig>>();
+  private builderConfigUpdates = new Map<string, BehaviorSubject<IBuilderConfig | undefined>>();
   private coreConfigCache = new Map<string, Observable<ICoreConfig>>();
   private activeConfigPath = '';
   private uiuxCache: Observable<IUiux[]>;
@@ -302,13 +303,34 @@ export class ContentService extends ApiService {
   }
 
   loadBuilderConfig(): Observable<IBuilderConfig> {
-    if (!this.builderConfigCache) {
-      const { lang } = this.getUrlPath(this.pageUrl);
-      this.builderConfigCache = this.loadJSON<IBuilderConfig>(`${lang}/core/builder`).pipe(
+    const { lang } = this.getUrlPath(this.pageUrl);
+    if (!this.builderConfigCache.has(lang)) {
+      const updates = this.getBuilderConfigUpdates(lang);
+      this.builderConfigCache.set(lang, updates.pipe(
+        switchMap(config => config ? of(config) :
+          this.loadJSON<IBuilderConfig>(`${lang}/core/builder`)),
         shareReplay(1)
+      ));
+    }
+    return this.builderConfigCache.get(lang)!;
+  }
+
+  /** Updates existing Builder subscribers only for the saved content language. */
+  updateBuilderConfig(config: IBuilderConfig, langcode: string): void {
+    if (environment.multiLang && !environment.langs?.some(lang => lang.langCode === langcode)) {
+      return;
+    }
+    const { lang } = this.getUrlPath(`/${langcode}/`);
+    this.getBuilderConfigUpdates(lang).next(config);
+  }
+
+  private getBuilderConfigUpdates(lang: string): BehaviorSubject<IBuilderConfig | undefined> {
+    if (!this.builderConfigUpdates.has(lang)) {
+      this.builderConfigUpdates.set(
+        lang, new BehaviorSubject<IBuilderConfig | undefined>(undefined)
       );
     }
-    return this.builderConfigCache;
+    return this.builderConfigUpdates.get(lang)!;
   }
 
   loadJSON<T extends JsonValue | object = JsonValue>(jsonPath: string): Observable<T> {

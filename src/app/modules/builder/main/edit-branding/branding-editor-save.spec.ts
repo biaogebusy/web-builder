@@ -194,6 +194,37 @@ describe.each([
     );
   });
 
+  it('stores required roles at every menu level and removes them when cleared', () => {
+    const { editor } = createEditor();
+    const vip = { params: { reqRoles: ['vip'] } };
+    editor.dirty.set(false);
+    if (editor instanceof EditHeaderComponent) {
+      editor.menuItems.set([{ label: 'A', child: [{ label: 'B', child: [{ label: 'C' }] }] }]);
+      editor.setMenuRoles(0, ['vip']);
+      editor.setChildRoles(0, 0, ['vip']);
+      editor.setGrandChildRoles(0, 0, 0, ['vip']);
+      expect(editor.menuItems()).toEqual([
+        { label: 'A', ...vip, child: [{ label: 'B', ...vip, child: [{ label: 'C', ...vip }] }] },
+      ]);
+      editor.setMenuRoles(0, []);
+      editor.setChildRoles(0, 0, []);
+      editor.setGrandChildRoles(0, 0, 0, []);
+      expect(JSON.stringify(editor.menuItems())).not.toContain('params');
+    } else {
+      editor.mobileMenuItems.set([{ label: 'A', child: [{ label: 'B' }] }]);
+      editor.setMenuGroupRoles('mobile', 0, ['vip']);
+      editor.setChildLinkRoles('mobile', 0, 0, ['vip']);
+      expect(editor.mobileMenuItems()).toEqual([
+        { label: 'A', ...vip, child: [{ label: 'B', ...vip }] },
+      ]);
+      editor.setMenuGroupRoles('mobile', 0, []);
+      editor.setChildLinkRoles('mobile', 0, 0, []);
+      expect(JSON.stringify(editor.mobileMenuItems())).not.toContain('params');
+      expect(editor.menuItems()).toEqual([]);
+    }
+    expect(editor.dirty()).toBe(true);
+  });
+
   it('merges custom JSON before sending and clears only an accepted JSON error', () => {
     const { editor, branding } = createEditor();
     editor.jsonEditMode.set(true);

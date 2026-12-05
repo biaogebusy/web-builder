@@ -22,6 +22,7 @@ import {
 } from '@core/factory/builder-factory';
 import { getBuilderConfig, uiuxFactory } from '@core/factory/factory';
 import { MONACO_EDITOR_CONFIG_PROVIDER } from '@core/config/monaco-editor.config';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 
 export const routes: Routes = [
   {
@@ -84,9 +85,15 @@ export const routes: Routes = [
       },
       {
         path: 'config-check',
-        loadComponent: () =>
-          import('./main/config-check/config-check.component').then(m => m.ConfigCheckComponent),
-        data: { titleKey: 'BUILDER.CONFIG_CHECK.TITLE' },
+        redirectTo: 'hub',
+        pathMatch: 'full',
+      },
+      {
+        path: 'edit-builder',
+        loadComponent: () => import('./main/edit-builder/edit-builder.component')
+          .then(m => m.EditBuilderComponent),
+        canDeactivate: [unsavedChangesGuard],
+        data: { titleKey: 'BUILDER.EDIT_BUILDER.TITLE' },
       },
       {
         path: 'edit-branding',

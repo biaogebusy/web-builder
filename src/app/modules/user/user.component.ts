@@ -19,7 +19,7 @@ import type { IUser } from '@core/interface/IUser';
 import { BgComponent } from '@uiux/widgets/bg/bg.component';
 import { IconComponent } from '@uiux/widgets/icon/icon.component';
 import { ImgComponent } from '@uiux/widgets/img/img.component';
-import { Observable } from 'rxjs';
+import { filter, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-user',
@@ -71,7 +71,7 @@ export class UserComponent implements OnInit {
     }
   }
 
-  /** Prevent a cleared login from becoming an unrestricted collection read. */
+  /** Keep profile reads owned by the current account across authentication changes. */
   getUser(): any {
     const uid = (this.user() as IUser)?.current_user?.uid;
     if (!uid) {
@@ -81,7 +81,14 @@ export class UserComponent implements OnInit {
     const people = {};
     this.userService
       .getUserById(uid)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntil(
+          this.userService.userSub$.pipe(
+            filter(user => typeof user !== 'object' || user.current_user?.uid !== uid)
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
       .subscribe(res => {
       const info = res.data[0];
       if (!info) {

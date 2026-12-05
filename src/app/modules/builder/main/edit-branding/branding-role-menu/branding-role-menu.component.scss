@@ -1,0 +1,33 @@
+// Matches .icon-btn.sm of the branding editor; the shared sheet is component-scoped there.
+:host {
+  @apply inline-flex flex-shrink-0;
+}
+
+.trigger {
+  @apply inline-flex items-center justify-center w-7 h-7 rounded border-none bg-transparent cursor-pointer;
+  color: var(--shadcn-muted-foreground);
+  transition: background 0.12s, color 0.12s;
+
+  &:hover {
+    background: var(--shadcn-accent);
+    color: var(--shadcn-accent-foreground);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--shadcn-ring-subtle);
+    @apply outline-offset-2;
+  }
+  &.active {
+    color: var(--shadcn-primary);
+    background: color-mix(in srgb, var(--shadcn-primary) 12%, transparent);
+  }
+
+  mat-icon {
+    @apply w-4 h-4 text-base;
+  }
+}
+
+// The menu panel renders in the overlay container, outside this component's host.
+::ng-deep .branding-role-hint {
+  @apply m-0 px-4 py-2 text-xs max-w-xs;
+  color: var(--mat-sys-on-surface-variant);
+}

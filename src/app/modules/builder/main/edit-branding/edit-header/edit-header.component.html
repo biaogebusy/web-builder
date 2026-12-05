@@ -145,6 +145,7 @@
                           @if (item.dynamicMenu) {
                             <span class="row-badge">{{ 'BUILDER.EDIT_BRANDING.DYNAMIC_MENU' | translate }}</span>
                           }
+                          <app-branding-role-menu [roles]="item.params?.reqRoles" (rolesChange)="setMenuRoles(i, $event)" />
                           <button class="icon-btn sm" (click)="toggleMenuExpand(i)" [attr.aria-expanded]="expandedMenuIndex() === i" [attr.aria-label]="'BUILDER.EDIT_BRANDING.SUB_MENU' | translate">
                             <mat-icon [svgIcon]="expandedMenuIndex() === i ? 'chevron-up' : 'chevron-down'" />
                           </button>
@@ -187,6 +188,7 @@
                                       <button class="icon-btn sm" [class.active]="child.target === '_blank'" (click)="toggleChildTarget(i, j)" [attr.aria-pressed]="child.target === '_blank'" [attr.aria-label]="'BUILDER.EDIT_BRANDING.OPEN_NEW_WINDOW' | translate">
                                         <mat-icon svgIcon="open-in-new" />
                                       </button>
+                                      <app-branding-role-menu [roles]="child.params?.reqRoles" (rolesChange)="setChildRoles(i, j, $event)" />
                                       <button class="icon-btn sm" (click)="toggleChildExpand(i, j)" [attr.aria-expanded]="isChildExpanded(i, j)" [attr.aria-label]="'BUILDER.EDIT_BRANDING.THIRD_MENU' | translate">
                                         <mat-icon [svgIcon]="isChildExpanded(i, j) ? 'chevron-up' : 'chevron-down'" />
                                       </button>
@@ -215,6 +217,7 @@
                                                 <button class="icon-btn sm" [class.active]="grand.target === '_blank'" (click)="toggleGrandChildTarget(i, j, k)" [attr.aria-pressed]="grand.target === '_blank'" [attr.aria-label]="'BUILDER.EDIT_BRANDING.OPEN_NEW_WINDOW' | translate">
                                                   <mat-icon svgIcon="open-in-new" />
                                                 </button>
+                                                <app-branding-role-menu [roles]="grand.params?.reqRoles" (rolesChange)="setGrandChildRoles(i, j, k, $event)" />
                                                 <button class="icon-btn sm danger" (click)="removeGrandChild(i, j, k)" [attr.aria-label]="('BUILDER.EDIT_BRANDING.DELETE_PREFIX' | translate) + ' ' + grand.label">
                                                   <mat-icon svgIcon="close" />
                                                 </button>

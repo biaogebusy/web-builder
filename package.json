@@ -16,6 +16,8 @@
     "precompress": "node scripts/precompress.mjs",
     "check:test-assets": "node scripts/test-assets.cjs",
     "test": "ng test --no-watch",
+    "check:server-types": "tsc -p tsconfig.server-spec.json",
+    "pretest:server": "npm run check:server-types",
     "test:server": "vitest run",
     "test:unit": "npm test && npm run test:server",
     "test:watch": "ng test",

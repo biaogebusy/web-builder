@@ -7,5 +7,6 @@
     "types": ["vitest/globals", "node"]
   },
   "files": ["src/test-setup.ts", "src/test-providers.ts"],
-  "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts", "vitest.config.ts"]
+  "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts", "vitest.config.ts"],
+  "exclude": ["src/server/**"]
 }

@@ -12,7 +12,7 @@
   position: absolute;
   bottom: 0;
   max-width: 85vw;
-  min-width: 800px;
+  @apply min-w-[min(800px,85vw)];
   height: 100vh;
   top: 0;
 

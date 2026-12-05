@@ -3,7 +3,6 @@ import type { IFooter, IHeader, IMainMenu } from '@core/interface/branding/IBran
 interface HeaderLogoValue {
   label: string;
   href: string;
-  version: boolean;
   invert?: string;
   src: string;
   alt?: string;
@@ -67,7 +66,6 @@ export function buildHeaderConfig(
     ...header.logo,
     label: logoValue.label,
     href: logoValue.href,
-    version: logoValue.version,
     invert: logoValue.invert,
     img: {
       ...(header.logo?.img ?? {}),

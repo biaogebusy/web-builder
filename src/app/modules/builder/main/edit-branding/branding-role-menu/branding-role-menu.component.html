@@ -1,0 +1,46 @@
+<button
+  type="button"
+  class="trigger"
+  [class.active]="selected().length"
+  [matMenuTriggerFor]="menu"
+  (menuOpened)="load()"
+  [title]="'BUILDER.EDIT_BRANDING.VISIBLE_ROLES' | translate"
+  [attr.aria-label]="
+    ('BUILDER.EDIT_BRANDING.VISIBLE_ROLES' | translate) +
+    (selected().length ? ' (' + selected().length + ')' : '')
+  "
+>
+  <mat-icon [svgIcon]="selected().length ? 'account-lock' : 'account-lock-open-outline'" />
+</button>
+<mat-menu
+  #menu="matMenu"
+  [aria-label]="
+    ('BUILDER.EDIT_BRANDING.VISIBLE_ROLES' | translate) +
+    ': ' +
+    ('BUILDER.EDIT_BRANDING.VISIBLE_ROLES_HINT' | translate)
+  "
+>
+  <!-- The menu label announces the same text; non-item children are invalid in a menu. -->
+  <p class="branding-role-hint" aria-hidden="true">
+    {{ 'BUILDER.EDIT_BRANDING.VISIBLE_ROLES_HINT' | translate }}
+  </p>
+  @if (state() === 'loading') {
+    <button mat-menu-item disabled>{{ 'BUILDER.EDIT_BRANDING.ROLES_LOADING' | translate }}</button>
+  }
+  @if (state() === 'error') {
+    <button mat-menu-item disabled>{{ 'BUILDER.EDIT_BRANDING.ROLES_LOAD_FAIL' | translate }}</button>
+  }
+  @for (option of options(); track option.id) {
+    <button
+      mat-menu-item
+      role="menuitemcheckbox"
+      [attr.aria-checked]="selected().includes(option.id)"
+      (click)="toggle(option.id, $event)"
+    >
+      <mat-icon
+        [svgIcon]="selected().includes(option.id) ? 'checkbox-marked' : 'checkbox-blank-outline'"
+      />
+      <span>{{ option.label }}</span>
+    </button>
+  }
+</mat-menu>

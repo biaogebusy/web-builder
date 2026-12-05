@@ -8,7 +8,6 @@ describe('branding config builders', () => {
       logo: {
         label: 'Old logo',
         href: '/old',
-        version: false,
         img: { src: '/old.svg', alt: 'Old', width: 80, height: 20, classes: 'keep-me' },
       },
       mainMenu: [{ label: 'Old menu', href: '/old' }],
@@ -31,7 +30,6 @@ describe('branding config builders', () => {
       {
         label: 'New logo',
         href: '/',
-        version: true,
         invert: 'dark',
         src: '/new.svg',
         alt: 'New',
@@ -47,7 +45,6 @@ describe('branding config builders', () => {
     expect(result.logo).toMatchObject({
       label: 'New logo',
       href: '/',
-      version: true,
       invert: 'dark',
     });
     expect(result.logo?.img).toMatchObject({
@@ -139,7 +136,7 @@ describe('branding config builders', () => {
         },
       },
     };
-    const logoValue = { label: '', href: '/', version: false, src: '', width: 0, height: 0 };
+    const logoValue = { label: '', href: '/', src: '', width: 0, height: 0 };
 
     const withTop = buildHeaderConfig(header, {}, logoValue, [], {}, {}, {
       left: [

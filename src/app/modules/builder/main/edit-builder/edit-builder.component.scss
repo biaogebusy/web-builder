@@ -1,0 +1,74 @@
+@use '../edit-branding/branding-editor';
+
+:host {
+  @apply h-dvh;
+}
+.edit-page {
+  @apply min-h-0;
+}
+.toolbar {
+  @apply shrink-0;
+}
+.scroll-area {
+  @apply min-h-0 lg:overflow-hidden;
+}
+h1,
+h2 {
+  @apply text-sm font-semibold m-0;
+}
+h2 {
+  @apply mb-3;
+}
+.workspace {
+  @apply grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pb-6;
+}
+.form-col,
+.preview-pane {
+  @apply max-w-none min-w-0 lg:min-h-0 lg:overflow-y-auto;
+}
+.preview-pane > * {
+  @apply shrink-0;
+}
+.preview-pane:focus-visible {
+  @apply rounded-md outline outline-2 outline-offset-[-2px];
+  outline-color: var(--shadcn-ring);
+}
+.preview-card {
+  @apply rounded-md p-2;
+  border: 1px solid var(--shadcn-border);
+}
+.fixed-menu {
+  @apply mt-4 pt-2;
+  border-top: 1px dashed var(--shadcn-border);
+}
+.preview-group {
+  @apply px-3 text-xs;
+  color: var(--shadcn-muted-foreground);
+}
+fieldset {
+  @apply p-0 m-0 min-w-0 border-0;
+}
+fieldset:disabled {
+  @apply opacity-60;
+  pointer-events: none;
+}
+.json-card {
+  @apply mt-6;
+}
+ngx-monaco-editor {
+  @apply block h-96 mb-3;
+}
+[role='alert'] {
+  color: var(--mat-sys-error);
+}
+@media (max-width: 640px) {
+  .toolbar {
+    @apply flex-wrap gap-2 px-3;
+  }
+  .toolbar-right {
+    @apply flex-wrap;
+  }
+  .workspace {
+    @apply px-3 py-4;
+  }
+}

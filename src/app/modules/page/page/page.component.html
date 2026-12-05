@@ -32,7 +32,7 @@
             <div *ngTemplateOutlet="block; context: { content: page.body }"></div>
           </mat-drawer-content>
           <mat-drawer
-            (openedChange)="onDrawer()"
+            (openedChange)="onDrawer($event)"
             class="drawer-right"
             [mode]="'over'"
             [opened]="opened"

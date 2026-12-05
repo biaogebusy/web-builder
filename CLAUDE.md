@@ -133,7 +133,8 @@ deployment details out of anything that ships upstream.
 - `npm run check:public-bundle -- <output directory>` — check existing Angular stats and CSR entry
 - `npm run check:test-assets` — verify fixed external test inputs in the documentation repository
 - `npm test` — run unit tests once (Vitest via `@angular/build:unit-test` builder); covers all `src/**` specs except `src/server/**`; setup in `src/test-setup.ts`, shared test providers in `src/test-providers.ts`
-- `npm run test:server` — run server-side specs (`src/server/**`, including Node and SQLite tests) via root `vitest.config.ts`; the two channels split coverage with no overlap
+- `npm run check:server-types` — type-check server-side specs with `tsconfig.server-spec.json`
+- `npm run test:server` — type-check server-side specs, then run them via root `vitest.config.ts`; the two channels split coverage with no overlap
 - `npm run test:unit` — run both unit test channels in sequence on demand
 - `npm run test:watch` — run unit tests in watch mode
 - `npm run lint` — ESLint (flat config in `eslint.config.js`)
