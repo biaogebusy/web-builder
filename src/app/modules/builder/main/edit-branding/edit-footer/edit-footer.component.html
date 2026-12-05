@@ -361,6 +361,10 @@
               (input)="updateMenuGroup(list, i, $any($event.target).value)"
             />
           </div>
+          <app-branding-role-menu
+            [roles]="group.params?.reqRoles"
+            (rolesChange)="setMenuGroupRoles(list, i, $event)"
+          />
           <button
             class="icon-btn sm"
             (click)="toggleMenuExpand(list, i)"
@@ -429,6 +433,10 @@
                     >
                       <mat-icon svgIcon="open-in-new" />
                     </button>
+                    <app-branding-role-menu
+                      [roles]="child.params?.reqRoles"
+                      (rolesChange)="setChildLinkRoles(list, i, j, $event)"
+                    />
                     <button
                       class="icon-btn sm danger"
                       (click)="removeChildLink(list, i, j)"

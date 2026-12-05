@@ -1,0 +1,154 @@
+@if (preview()) {
+  <ul class="preview-list">
+    @for (item of items(); track $index; let i = $index) {
+      <li>
+        @if (item.group && (i === 0 || items()[i - 1].group !== item.group)) {
+          <div class="preview-group">{{ item.group }}</div>
+        }
+        <div class="preview-entry">
+          @if (item.icon) {
+            <app-icon [content]="item.icon" />
+          }
+          <span>{{ item.label }}</span>
+          @if (item.params?.reqRoles?.length) {
+            <small>{{ item.params.reqRoles.join(', ') }}</small>
+          }
+        </div>
+        @if (item.dynamicMenu) {
+          <p class="hint">{{ 'BUILDER.EDIT_BRANDING.DYNAMIC_MENU' | translate }}</p>
+        }
+        @if (item.child?.length) {
+          <app-builder-menu-tree [items]="item.child!" [preview]="true" />
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <div cdkDropList (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)">
+    @for (item of items(); track $index; let i = $index) {
+      <section cdkDrag class="row-item">
+        <div class="row-heading">
+          <span cdkDragHandle class="drag-handle" aria-hidden="true">⠿</span>
+          <span class="row-title">{{ item.label }}</span>
+          <app-branding-role-menu
+            [roles]="item.params?.reqRoles"
+            (rolesChange)="roles(i, $event)"
+          />
+          <button
+            type="button"
+            class="icon-btn sm"
+            [disabled]="i === 0"
+            (click)="move(i, i - 1, true)"
+            [attr.aria-label]="('BUILDER.EDIT_BUILDER.MOVE_UP' | translate) + ' ' + item.label"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="icon-btn sm"
+            [disabled]="i === items().length - 1"
+            (click)="move(i, i + 1, true)"
+            [attr.aria-label]="('BUILDER.EDIT_BUILDER.MOVE_DOWN' | translate) + ' ' + item.label"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            class="icon-btn sm danger"
+            (click)="remove(i)"
+            [attr.aria-label]="
+              ('BUILDER.EDIT_BRANDING.DELETE_PREFIX' | translate) + ' ' + item.label
+            "
+          >
+            ×
+          </button>
+        </div>
+        <div class="menu-fields">
+          @for (field of ['label', 'href', 'group']; track field) {
+            <label>
+              <span class="field-label">{{
+                'BUILDER.EDIT_BUILDER.FIELD_' + field | translate
+              }}</span>
+              <input
+                class="field"
+                [id]="path() + '-' + i + '-' + field"
+                [value]="$any(item)[field] || ''"
+                (input)="update(i, field, $any($event.target).value)"
+              />
+            </label>
+          }
+          <label>
+            <span class="field-label">{{ 'BUILDER.EDIT_BUILDER.FIELD_icon' | translate }}</span>
+            <div class="icon-field">
+              @if (item.icon) {
+                <app-icon [content]="item.icon" />
+              }
+              <input
+                class="field"
+                [value]="item.icon?.svg || ''"
+                placeholder="view-grid-outline"
+                (input)="icon(i, $any($event.target).value)"
+              />
+            </div>
+          </label>
+        </div>
+        <details class="advanced">
+          <summary>{{ 'BUILDER.EDIT_BUILDER.MORE_OPTIONS' | translate }}</summary>
+          <div class="menu-fields">
+            @for (field of ['target', 'classes', 'fragment']; track field) {
+              <label>
+                <span class="field-label">{{
+                  'BUILDER.EDIT_BUILDER.FIELD_' + field | translate
+                }}</span>
+                <input
+                  class="field"
+                  [value]="$any(item)[field] || ''"
+                  (input)="update(i, field, $any($event.target).value)"
+                />
+              </label>
+            }
+            <label class="check-row">
+              <input
+                type="checkbox"
+                [checked]="!!item.expanded"
+                (change)="update(i, 'expanded', $any($event.target).checked)"
+              />
+              {{ 'BUILDER.EDIT_BUILDER.EXPANDED' | translate }}
+            </label>
+            <label class="check-row">
+              <input
+                type="checkbox"
+                [checked]="!!item.dynamicMenu"
+                (change)="update(i, 'dynamicMenu', $any($event.target).checked)"
+              />
+              {{ 'BUILDER.EDIT_BRANDING.DYNAMIC_MENU' | translate }}
+            </label>
+            @if (item.dynamicMenu) {
+              <label>
+                <span class="field-label">{{ 'BUILDER.EDIT_BRANDING.MENU_UUID' | translate }}</span>
+                <input
+                  class="field"
+                  [value]="item.uuid || ''"
+                  (input)="update(i, 'uuid', $any($event.target).value)"
+                />
+              </label>
+            }
+          </div>
+        </details>
+        <details class="children" [open]="!!item.child?.length">
+          <summary>
+            {{ 'BUILDER.EDIT_BRANDING.SUB_MENU' | translate }} ({{ item.child?.length || 0 }})
+          </summary>
+          <app-builder-menu-tree
+            [items]="item.child || []"
+            [path]="path() + '-' + i"
+            (itemsChange)="update(i, 'child', $event)"
+          />
+        </details>
+      </section>
+    }
+  </div>
+  <button type="button" class="ghost-btn add-row-btn" (click)="add()">
+    + {{ 'BUILDER.EDIT_BUILDER.ADD_MENU' | translate }}
+  </button>
+}

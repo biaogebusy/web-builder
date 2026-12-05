@@ -54,11 +54,20 @@ import {
   removeBrandingItem,
   updateBrandingChild,
   updateBrandingItem,
+  withReqRoles,
 } from '../branding-menu.util';
+import { BrandingRoleMenuComponent } from '../branding-role-menu/branding-role-menu.component';
 
 interface FooterMenuGroup {
   label: string;
-  child: { label: string; href?: string; target?: string; icon?: { svg: string } }[];
+  params?: Record<string, unknown> & { reqRoles?: string[] };
+  child: {
+    label: string;
+    href?: string;
+    target?: string;
+    icon?: { svg: string };
+    params?: Record<string, unknown> & { reqRoles?: string[] };
+  }[];
 }
 
 @Component({
@@ -81,6 +90,7 @@ interface FooterMenuGroup {
     MonacoEditorModule,
     NgxSkeletonLoaderModule,
     BrandingPreviewComponent,
+    BrandingRoleMenuComponent,
   ],
   providers: [provideXinshiFormly(), BrandingSaveService, BrandingEditorContextService],
 })
@@ -690,6 +700,27 @@ export class EditFooterComponent implements OnInit, HasUnsavedChanges {
   updateMenuGroup(list: 'main' | 'mobile', index: number, value: string): void {
     const source = list === 'main' ? this.menuItems : this.mobileMenuItems;
     source.set(updateBrandingItem(source(), index, 'label', value));
+    this.onMenuChange();
+  }
+
+  /** Replace the roles required to see a link group; an empty list lifts the limit. */
+  setMenuGroupRoles(list: 'main' | 'mobile', index: number, roles: string[]): void {
+    const source = list === 'main' ? this.menuItems : this.mobileMenuItems;
+    const params = withReqRoles(source()[index].params, roles);
+    source.set(updateBrandingItem(source(), index, 'params', params));
+    this.onMenuChange();
+  }
+
+  /** Replace the roles required to see one link of a group. */
+  setChildLinkRoles(
+    list: 'main' | 'mobile',
+    menuIndex: number,
+    childIndex: number,
+    roles: string[]
+  ): void {
+    const source = list === 'main' ? this.menuItems : this.mobileMenuItems;
+    const params = withReqRoles(source()[menuIndex].child[childIndex].params, roles);
+    source.set(updateBrandingChild(source(), menuIndex, childIndex, 'params', params));
     this.onMenuChange();
   }
 

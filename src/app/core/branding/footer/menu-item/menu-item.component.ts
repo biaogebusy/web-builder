@@ -12,6 +12,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
 import { ScreenState } from '@core/state/screen/ScreenState';
 import { ScreenService } from '@core/service/screen.service';
+import { ReqRolesDirective } from '@core/directive/req-roles.directive';
 import { SafeHtmlPipe } from '@core/pipe/safe-html.pipe';
 import { IconComponent } from '@uiux/widgets/icon/icon.component';
 import { LinkComponent } from '@uiux/widgets/link/link.component';
@@ -25,6 +26,7 @@ import { AccordionMenuComponent } from '../../accordion-menu/accordion-menu.comp
   imports: [
     MatListModule,
     MatMenuModule,
+    ReqRolesDirective,
     SafeHtmlPipe,
     IconComponent,
     LinkComponent,

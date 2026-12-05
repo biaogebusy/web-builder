@@ -1,11 +1,11 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   inject,
   DOCUMENT,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { map, startWith } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -48,11 +48,14 @@ export class SwitchThemeComponent {
   private doc = inject<Document>(DOCUMENT);
 
   currentTheme = this.themeService.currentTheme;
-  private configLoaded = toSignal(this.apiService.configLoadDone$, { initialValue: false });
-  themes = computed(() => {
-    this.configLoaded();
-    return this.coreConfig.theme;
-  });
+  /** Refreshes the theme snapshot for each configuration completion, including cached loads. */
+  readonly themes = toSignal(
+    this.apiService.configLoadDone$.pipe(
+      startWith(null),
+      map(() => this.coreConfig.theme)
+    ),
+    { requireSync: true }
+  );
 
   onSwitchTheme(theme: string): void {
     this.themeService.selectTheme(theme);

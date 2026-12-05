@@ -54,7 +54,9 @@ import {
   removeBrandingItem,
   updateBrandingChild,
   updateBrandingItem,
+  withReqRoles,
 } from '../branding-menu.util';
+import { BrandingRoleMenuComponent } from '../branding-role-menu/branding-role-menu.component';
 
 @Component({
   selector: 'app-edit-header',
@@ -76,6 +78,7 @@ import {
     MonacoEditorModule,
     NgxSkeletonLoaderModule,
     BrandingPreviewComponent,
+    BrandingRoleMenuComponent,
   ],
   providers: [provideXinshiFormly(), BrandingSaveService, BrandingEditorContextService],
 })
@@ -406,11 +409,10 @@ export class EditHeaderComponent implements OnInit, HasUnsavedChanges {
   }
 
   initLogoFields(header: IHeader): void {
-    const logo = header.logo ?? { label: '', href: '/', version: false };
+    const logo = header.logo ?? { label: '', href: '/' };
     this.logoModel = {
       label: logo.label,
       href: logo.href,
-      version: logo.version,
       invert: logo.invert ?? '',
       src: logo.img?.src ?? '',
       alt: logo.img?.alt ?? '',
@@ -462,13 +464,6 @@ export class EditHeaderComponent implements OnInit, HasUnsavedChanges {
             className: 'w-full',
             defaultValue: logo.img?.height,
             props: { label: this.translate.instant('BUILDER.EDIT_BRANDING.HEIGHT'), type: 'number' },
-          },
-          {
-            key: 'version',
-            type: 'toggle',
-            className: 'w-full',
-            defaultValue: logo.version,
-            props: { label: this.translate.instant('BUILDER.EDIT_BRANDING.SHOW_VERSION') },
           },
           {
             key: 'invert',
@@ -637,6 +632,38 @@ export class EditHeaderComponent implements OnInit, HasUnsavedChanges {
 
   updateChildMenuItem(menuIndex: number, childIndex: number, field: string, value: string): void {
     this.menuItems.set(updateBrandingChild(this.menuItems(), menuIndex, childIndex, field, value));
+    this.onMenuChange();
+  }
+
+  /** Replace the roles required to see a first-level entry; an empty list lifts the limit. */
+  setMenuRoles(index: number, roles: string[]): void {
+    const params = withReqRoles(this.menuItems()[index].params, roles);
+    this.menuItems.set(updateBrandingItem(this.menuItems(), index, 'params', params));
+    this.onMenuChange();
+  }
+
+  /** Replace the roles required to see a second-level entry. */
+  setChildRoles(menuIndex: number, childIndex: number, roles: string[]): void {
+    const params = withReqRoles(this.childrenOf(menuIndex)[childIndex].params, roles);
+    this.menuItems.set(
+      updateBrandingChild(this.menuItems(), menuIndex, childIndex, 'params', params)
+    );
+    this.onMenuChange();
+  }
+
+  /** Replace the roles required to see a third-level entry. */
+  setGrandChildRoles(
+    menuIndex: number,
+    childIndex: number,
+    grandIndex: number,
+    roles: string[]
+  ): void {
+    const children = this.childrenOf(menuIndex);
+    const params = withReqRoles(children[childIndex].child?.[grandIndex].params, roles);
+    this.setChildren(
+      menuIndex,
+      updateBrandingChild(children, childIndex, grandIndex, 'params', params)
+    );
     this.onMenuChange();
   }
 

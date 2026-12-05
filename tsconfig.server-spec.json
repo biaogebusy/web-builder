@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "typeRoots": ["node_modules/@types", "node_modules"],
+    "types": ["vitest/globals", "node"]
+  },
+  "include": ["src/server/**/*.spec.ts", "src/**/*.d.ts", "vitest.config.ts"]
+}
